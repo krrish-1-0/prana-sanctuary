@@ -79,7 +79,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
   const [isFinished, setIsFinished] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
 
-  // Stage index for multi-stage routines (or 0 for single session)
   const stages = useMemo(() => {
     if (session.kind === 'routine') {
       return session.routine.stages;
@@ -89,7 +88,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
 
   const [stageIndex, setStageIndex] = useState(0);
 
-  // Determine active stage descriptor
   const activeStage = useMemo((): ActiveSessionDescriptor => {
     if (session.kind !== 'routine' || !stages) return session;
     const st = stages[stageIndex];
@@ -127,7 +125,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
 
   const sessionCategory: PracticeCategory = session.kind;
 
-  // Pranayama step/round state
   const [roundIdx, setRoundIdx] = useState(0);
   const [stepIdx, setStepIdx] = useState(0);
   const [stepElapsed, setStepElapsed] = useState(0);
@@ -141,13 +138,12 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
   const lastPhaseCueKeyRef = useRef<string>('');
   const fadeTimerRef = useRef<number | null>(null);
 
-  // Auto-fade controls after 3.5s of inactivity
   const bumpControls = useCallback(() => {
     setControlsVisible(true);
     if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
     fadeTimerRef.current = window.setTimeout(() => {
       setControlsVisible(false);
-    }, 3500);
+    }, 3600);
   }, []);
 
   useEffect(() => {
@@ -157,7 +153,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
     };
   }, [bumpControls]);
 
-  // Keyboard shortcuts: Space pause/resume, M mute, Escape exit
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
@@ -179,7 +174,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [bumpControls, onToggleMute, onExit]);
 
-  // Unlock audio & speak start cue once
   useEffect(() => {
     audioEngine.unlock();
     if (!startedCueRef.current) {
@@ -193,7 +187,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
     };
   }, []);
 
-  // Trigger phase cue & audio effects whenever step/round/stage changes
   const triggerStepEffects = useCallback(
     (descriptor: ActiveSessionDescriptor, sIdx: number, rIdx: number, stIdx: number) => {
       if (descriptor.kind === 'pranayama') {
@@ -203,7 +196,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
         if (lastPhaseCueKeyRef.current === cueKey) return;
         lastPhaseCueKeyRef.current = cueKey;
 
-        // Avoid repeating start cue on very first step if start cue just played; wait 1.6s or speak directly on subsequent steps
         const isVeryFirstStep = stIdx === 0 && rIdx === 0 && sIdx === 0;
         if (isVeryFirstStep) {
           window.setTimeout(() => {
@@ -245,7 +237,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
     [hapticsEnabled, reikiChakraIdx]
   );
 
-  // Trigger initial step effects on stage/step change
   useEffect(() => {
     if (isFinished) return;
     triggerStepEffects(activeStage, stepIdx, roundIdx, stageIndex);
@@ -267,7 +258,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
     [hapticsEnabled, onComplete, sessionCategory, sessionTitle]
   );
 
-  // Main precision 60fps loop
   useEffect(() => {
     if (isPaused || isFinished) return;
     lastTickRef.current = performance.now();
@@ -285,7 +275,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
           const step = activeStage.protocol.steps[stepIdx];
           if (!step) return next;
 
-          // Kapalbhati 1Hz stroke pacer
           if (step.phase === 'kapalbhati-stroke') {
             const curSec = Math.floor(next);
             if (curSec !== lastStrokeSecRef.current && curSec < step.durationSec) {
@@ -327,7 +316,6 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
             setReikiChakraIdx(targetChakra);
           }
 
-          // Interval singing bowl chime every chimeIntervalMinutes (default 3 min)
           const chimeEverySec = Math.max(60, activeStage.chimeIntervalMinutes * 60);
           const slot = Math.floor(next / chimeEverySec);
           if (slot > lastChimeSlotRef.current && next < totalStageSec - 5) {
@@ -391,12 +379,11 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
     totalElapsed,
   ]);
 
-  // Compute display values for Visualizer
   let vizPhase: BreathPhaseType = 'meditate';
   let vizLabel = 'Breathe Naturally';
   let vizProgress = 0.5;
   let vizRemaining = 0;
-  let vizAccent = '#2DD4BF';
+  let vizAccent = '#6fa07d';
   let vizNostril = undefined;
   let strokeCount: number | undefined;
   let totalStrokes: number | undefined;
@@ -421,7 +408,7 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
     vizLabel = 'Deep Stillness';
     vizProgress = Math.min(1, stepElapsed / Math.max(1, totalSec));
     vizRemaining = Math.max(0, totalSec - stepElapsed);
-    vizAccent = '#A78BFA';
+    vizAccent = '#6fa07d';
     subLabel = `Interval Bell Every ${activeStage.bellIntervalMinutes}m`;
   }
 
@@ -429,35 +416,53 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
     <div
       onMouseMove={bumpControls}
       onTouchStart={bumpControls}
-      className="fixed inset-0 z-40 h-[100dvh] bg-[#060913] flex flex-col justify-between overflow-y-auto pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-0 z-40 h-[100dvh] flex flex-col justify-between overflow-y-auto pb-[env(safe-area-inset-bottom)] sanctuary-grain"
+      style={{ backgroundColor: 'var(--canvas)', color: 'var(--ink)' }}
     >
       {/* Top Bar (auto-fading) */}
       <header
-        className={`relative z-10 flex items-center justify-between px-5 py-4 transition-opacity duration-700 ${
-          controlsVisible || isFinished ? 'opacity-100' : 'opacity-15'
+        className={`relative z-10 flex items-center justify-between px-5 sm:px-8 py-5 transition-opacity duration-700 ${
+          controlsVisible || isFinished ? 'opacity-100' : 'opacity-20'
         }`}
       >
         <div>
-          <div className="text-[11px] uppercase tracking-widest text-teal-400 font-semibold">
+          <div
+            className="text-[10px] uppercase tracking-[0.2em] font-medium"
+            style={{ color: 'var(--sage-ink)' }}
+          >
             {stages ? `Stage ${stageIndex + 1} of ${stages.length}` : activeStage.kind}
           </div>
-          <h2 className="text-lg font-semibold text-white">{sessionTitle}</h2>
+          <h2
+            className="font-serif-editorial text-xl sm:text-2xl font-normal leading-tight mt-0.5"
+            style={{ color: 'var(--ink)' }}
+          >
+            {sessionTitle}
+          </h2>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onToggleMute}
-            className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300 hover:text-white transition"
+            className="p-2.5 rounded-xl btn-ghost"
+            style={{
+              color: audioSettings.masterMuted ? 'var(--danger)' : 'var(--ink-muted)',
+            }}
             title="Mute / Unmute (M)"
+            aria-label="Toggle mute"
           >
-            {audioSettings.masterMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
+            {audioSettings.masterMuted ? (
+              <VolumeX className="w-4 h-4" />
+            ) : (
+              <Volume2 className="w-4 h-4" />
+            )}
           </button>
           <button
             type="button"
             onClick={onOpenSettings}
-            className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300 hover:text-white transition"
+            className="p-2.5 rounded-xl btn-ghost"
             title="Audio & Voice Settings"
+            aria-label="Open audio settings"
           >
             <Sliders className="w-4 h-4" />
           </button>
@@ -468,8 +473,9 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
               voiceEngine.stop();
               onExit();
             }}
-            className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300 hover:text-rose-300 transition"
+            className="p-2.5 rounded-xl btn-ghost"
             title="Exit Session (Esc)"
+            aria-label="Exit session"
           >
             <X className="w-4 h-4" />
           </button>
@@ -479,16 +485,36 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
       {/* Center Sanctuary Area */}
       <main className="flex-1 flex items-center justify-center px-4 py-2">
         {isFinished ? (
-          <div className="glass-panel rounded-3xl p-8 max-w-md text-center space-y-4 border border-teal-400/30">
-            <CheckCircle2 className="w-14 h-14 text-teal-400 mx-auto" />
-            <h3 className="text-2xl font-semibold text-white">Practice Complete</h3>
-            <p className="text-sm text-slate-300 leading-relaxed">
+          <div className="sanctuary-panel rounded-3xl p-8 sm:p-10 max-w-md text-center space-y-5">
+            <CheckCircle2
+              className="w-12 h-12 mx-auto"
+              style={{ color: 'var(--sage)' }}
+              strokeWidth={1.5}
+            />
+            <div className="space-y-2">
+              <p
+                className="font-sanskrit text-base"
+                style={{ color: 'var(--turmeric-ink)' }}
+              >
+                ॐ शान्तिः शान्तिः शान्तिः
+              </p>
+              <h3
+                className="font-serif-editorial text-3xl font-normal"
+                style={{ color: 'var(--ink)' }}
+              >
+                Practice Complete
+              </h3>
+            </div>
+            <p
+              className="font-serif-editorial italic text-base reading-prose"
+              style={{ color: 'var(--ink-muted)' }}
+            >
               {SESSION_COMPLETE_CUE}
             </p>
             <button
               type="button"
               onClick={onExit}
-              className="w-full py-3 rounded-2xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-semibold text-sm transition"
+              className="w-full py-3 rounded-2xl btn-sage font-medium text-sm"
             >
               Return to Sanctuary
             </button>
@@ -509,7 +535,7 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
             />
           </div>
         ) : (
-          <div className="w-full h-[46dvh] sm:h-[58vh] min-h-[250px] sm:min-h-[360px] max-w-3xl">
+          <div className="w-full max-w-3xl">
             <BreathVisualizer
               phase={vizPhase}
               phaseLabel={vizLabel}
@@ -529,18 +555,23 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
       {/* Bottom Controls (auto-fading) */}
       {!isFinished && (
         <footer
-          className={`relative z-10 px-5 py-5 flex flex-col items-center gap-3 transition-opacity duration-700 ${
-            controlsVisible ? 'opacity-100' : 'opacity-15'
+          className={`relative z-10 px-5 py-6 flex flex-col items-center gap-3.5 transition-opacity duration-700 ${
+            controlsVisible ? 'opacity-100' : 'opacity-20'
           }`}
         >
           <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setIsPaused((p) => !p)}
-              className="px-6 py-3 rounded-2xl glass-panel border border-slate-700/70 text-white font-medium text-sm flex items-center gap-2 hover:border-teal-400/50 transition"
+              className="px-6 py-2.5 rounded-2xl sanctuary-panel text-sm font-medium flex items-center gap-2 hover:opacity-90 transition-opacity"
+              style={{ color: 'var(--ink)' }}
             >
-              {isPaused ? <Play className="w-4 h-4 text-teal-400" /> : <Pause className="w-4 h-4 text-amber-300" />}
-              {isPaused ? 'Resume (Space)' : 'Pause (Space)'}
+              {isPaused ? (
+                <Play className="w-4 h-4" style={{ color: 'var(--sage)' }} />
+              ) : (
+                <Pause className="w-4 h-4" style={{ color: 'var(--turmeric)' }} />
+              )}
+              {isPaused ? 'Resume' : 'Pause'}
             </button>
 
             {stages && stageIndex + 1 < stages.length && (
@@ -554,7 +585,7 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
                   setReikiChakraIdx(0);
                   lastChimeSlotRef.current = 0;
                 }}
-                className="px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition"
+                className="px-4 py-2.5 rounded-2xl btn-ghost text-xs font-medium flex items-center gap-1.5"
               >
                 <SkipForward className="w-4 h-4" />
                 Next Stage
@@ -564,16 +595,17 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
             <button
               type="button"
               onClick={() => finishWholeSession(totalElapsed)}
-              className="px-4 py-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-slate-300 hover:text-teal-300 text-xs font-medium transition"
+              className="px-4 py-2.5 rounded-2xl btn-ghost text-xs font-medium"
             >
               Finish Early
             </button>
           </div>
 
-          <div className="text-[11px] text-slate-500 tracking-wider">
-            Shortcuts: <span className="text-slate-400">Space</span> Pause/Resume •{' '}
-            <span className="text-slate-400">M</span> Mute •{' '}
-            <span className="text-slate-400">Esc</span> Exit
+          <div
+            className="text-[11px] tracking-[0.12em]"
+            style={{ color: 'var(--ink-subtle)' }}
+          >
+            Space · Pause &nbsp;&nbsp;/&nbsp;&nbsp; M · Mute &nbsp;&nbsp;/&nbsp;&nbsp; Esc · Exit
           </div>
         </footer>
       )}

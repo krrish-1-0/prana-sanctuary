@@ -15,7 +15,7 @@ export const PRANAYAMA_PROTOCOLS: PranayamaProtocol[] = [
     description:
       'Balances the left (Ida) and right (Pingala) energy channels, harmonizing the nervous system and quieting mental chatter.',
     benefits: ['Balances hemispheres', 'Reduces anxiety', 'Clears nadis'],
-    accentColor: '#2DD4BF',
+    accentColor: '#6fa07d',
     defaultRounds: 6,
     steps: [
       {
@@ -79,7 +79,7 @@ export const PRANAYAMA_PROTOCOLS: PranayamaProtocol[] = [
     description:
       'Equal-duration inhale, hold, exhale, and rest phases. Used by yogis and high-performers for instant focus and poise.',
     benefits: ['Sharpens focus', 'Steadies heart rate', 'Builds CO2 tolerance'],
-    accentColor: '#38BDF8',
+    accentColor: '#7a9e9f',
     defaultRounds: 8,
     customizable: 'box',
     steps: [
@@ -123,7 +123,7 @@ export const PRANAYAMA_PROTOCOLS: PranayamaProtocol[] = [
     description:
       'Extended retention and long exhalation activate the vagus nerve, rapidly shifting the body into deep rest and sleep readiness.',
     benefits: ['Deep sleep aid', 'Vagus nerve reset', 'Calms cortisol'],
-    accentColor: '#A78BFA',
+    accentColor: '#8e8aa8',
     defaultRounds: 6,
     steps: [
       {
@@ -159,7 +159,7 @@ export const PRANAYAMA_PROTOCOLS: PranayamaProtocol[] = [
     description:
       'Energizing kriya with rhythmic, forceful abdominal exhalations and passive inhalations, followed by a serene retention phase.',
     benefits: ['Awakens energy', 'Clears sinuses', 'Ignites core agni'],
-    accentColor: '#EAB308',
+    accentColor: '#cf8b3c',
     defaultRounds: 3,
     customizable: 'kapalbhati',
     steps: [
@@ -204,7 +204,7 @@ export const PRANAYAMA_PROTOCOLS: PranayamaProtocol[] = [
     description:
       'A soothing inhale followed by a resonant humming exhalation that vibrates the cranial nerves and silences anxious thoughts.',
     benefits: ['Boosts nitric oxide', 'Soothes mind', 'Deep vocal resonance'],
-    accentColor: '#F472B6',
+    accentColor: '#b97e75',
     defaultRounds: 6,
     steps: [
       {
@@ -239,7 +239,7 @@ export const REIKI_CHAKRAS: ChakraPosition[] = [
     id: 'crown',
     name: 'Crown Chakra',
     sanskritName: 'Sahasrara',
-    color: '#C084FC',
+    color: '#9b8ea8',
     handPlacement: 'Rest palms lightly over the top of the head',
     affirmation: 'I am connected to boundless peace, clarity, and universal light.',
     yPercent: 10,
@@ -249,7 +249,7 @@ export const REIKI_CHAKRAS: ChakraPosition[] = [
     id: 'third-eye',
     name: 'Third Eye Chakra',
     sanskritName: 'Ajna',
-    color: '#818CF8',
+    color: '#7a879d',
     handPlacement: 'Cup palms gently over the forehead and brow',
     affirmation: 'My intuition is clear, calm, and deeply trustworthy.',
     yPercent: 18,
@@ -259,7 +259,7 @@ export const REIKI_CHAKRAS: ChakraPosition[] = [
     id: 'throat',
     name: 'Throat Chakra',
     sanskritName: 'Vishuddha',
-    color: '#38BDF8',
+    color: '#6d949b',
     handPlacement: 'Hover or rest fingertips softly near the base of the throat',
     affirmation: 'I speak my truth with gentleness, wisdom, and ease.',
     yPercent: 28,
@@ -269,7 +269,7 @@ export const REIKI_CHAKRAS: ChakraPosition[] = [
     id: 'heart',
     name: 'Heart Chakra',
     sanskritName: 'Anahata',
-    color: '#2DD4BF',
+    color: '#6fa07d',
     handPlacement: 'Place both palms over the center of the chest',
     affirmation: 'My heart is open to unconditional compassion, healing, and gratitude.',
     yPercent: 40,
@@ -279,7 +279,7 @@ export const REIKI_CHAKRAS: ChakraPosition[] = [
     id: 'solar-plexus',
     name: 'Solar Plexus Chakra',
     sanskritName: 'Manipura',
-    color: '#EAB308',
+    color: '#cf8b3c',
     handPlacement: 'Rest palms softly just above the navel',
     affirmation: 'I radiate calm confidence, inner strength, and balanced vitality.',
     yPercent: 52,
@@ -289,7 +289,7 @@ export const REIKI_CHAKRAS: ChakraPosition[] = [
     id: 'sacral',
     name: 'Sacral Chakra',
     sanskritName: 'Svadhisthana',
-    color: '#FB923C',
+    color: '#c77f54',
     handPlacement: 'Place palms over the lower abdomen below the navel',
     affirmation: 'Creative energy and emotional harmony flow freely within me.',
     yPercent: 64,
@@ -299,7 +299,7 @@ export const REIKI_CHAKRAS: ChakraPosition[] = [
     id: 'root',
     name: 'Root Chakra',
     sanskritName: 'Muladhara',
-    color: '#F87171',
+    color: '#b46256',
     handPlacement: 'Rest hands gently on the lower hips or thighs',
     affirmation: 'I am grounded, safe, supported, and anchored in the present moment.',
     yPercent: 76,
@@ -361,7 +361,7 @@ export function buildCustomProtocol(
     category: 'pranayama',
     description: 'Your personalized breath ratio.',
     benefits: ['Personalized pacing', 'Adaptive CO2 balance'],
-    accentColor: '#2DD4BF',
+    accentColor: '#6fa07d',
     defaultRounds: rounds,
     steps,
     customizable: 'custom-ratio',

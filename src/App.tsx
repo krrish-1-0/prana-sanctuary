@@ -3,6 +3,7 @@ import {
   Wind,
   Sparkles,
   Moon,
+  Sun,
   Layers,
   BarChart3,
   Sliders,
@@ -46,17 +47,30 @@ import { BreathHoldTrainer } from './components/BreathHoldTrainer';
 import { AnalyticsDashboard } from './components/AnalyticsDashboard';
 import { RoutineBuilder } from './components/RoutineBuilder';
 import { ChakraBodyMap } from './components/ChakraBodyMap';
-import {
-  ActiveSessionOverlay,
-} from './components/ActiveSessionOverlay';
+import { ActiveSessionOverlay } from './components/ActiveSessionOverlay';
 import type { ActiveSessionDescriptor } from './components/ActiveSessionOverlay';
 import { MoodCheckModal } from './components/MoodCheckModal';
+import { AmbientAudioDock } from './components/AmbientAudioDock';
 
 type TabId = 'pranayama' | 'reiki' | 'meditation' | 'routines' | 'analytics';
+type ThemeMode = 'dark' | 'light';
+
+const THEME_STORAGE_KEY = 'prana_sanctuary_theme_v1';
+
+function loadThemeMode(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore
+  }
+  return 'dark';
+}
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('pranayama');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(() => loadThemeMode());
 
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(() => loadAudioSettings());
   const [voiceSettings, setVoiceSettings] = useState<VoiceSettings>(() => loadVoiceSettings());
@@ -93,6 +107,23 @@ export function App() {
     category: PracticeCategory;
     durationSeconds: number;
   } | null>(null);
+
+  // Apply dark/light class to root HTML element
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'light') {
+      root.classList.remove('dark');
+      root.classList.add('light');
+    } else {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore
+    }
+  }, [theme]);
 
   // Sync audio & voice engines with state
   useEffect(() => {
@@ -138,7 +169,7 @@ export function App() {
     if (proto.id === 'box-breathing') {
       finalProto = {
         ...proto,
-        sanskritName: `Sama Vritti • ${boxSeconds}-${boxSeconds}-${boxSeconds}-${boxSeconds}`,
+        sanskritName: `Sama Vritti · ${boxSeconds}-${boxSeconds}-${boxSeconds}-${boxSeconds}`,
         steps: proto.steps.map((s) => ({ ...s, durationSec: boxSeconds })),
       };
     } else if (proto.id === 'kapalbhati') {
@@ -172,75 +203,126 @@ export function App() {
   const totalMinutes = Math.round(analytics.totalMindfulSeconds / 60);
 
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-100 relative overflow-x-hidden">
-      {/* Subtle Ambient Sanctuary Glows */}
-      <div className="pointer-events-none fixed -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-teal-500/10 blur-[140px]" />
-      <div className="pointer-events-none fixed top-1/3 -right-40 w-[460px] h-[460px] rounded-full bg-amber-500/8 blur-[140px]" />
-
+    <div
+      className="min-h-screen relative overflow-x-hidden sanctuary-grain"
+      style={{ backgroundColor: 'var(--canvas)', color: 'var(--ink)' }}
+    >
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[#060913]/80 border-b border-slate-800/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-400/25 to-amber-400/20 border border-teal-400/40 flex items-center justify-center shadow-[0_0_20px_rgba(45,212,191,0.2)]">
-              <Sparkles className="w-5 h-5 text-teal-300" />
+      <header
+        className="sticky top-0 z-30 backdrop-blur-xl border-b"
+        style={{
+          backgroundColor: 'var(--surface-translucent)',
+          borderColor: 'var(--border)',
+        }}
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <div
+              className="w-10 h-10 rounded-full border flex items-center justify-center"
+              style={{
+                backgroundColor: 'var(--sage-soft)',
+                borderColor: 'var(--sage-border)',
+              }}
+            >
+              <span
+                className="font-sanskrit text-lg leading-none"
+                style={{ color: 'var(--sage-ink)' }}
+              >
+                ॐ
+              </span>
             </div>
             <div>
-              <h1 className="text-base sm:text-lg font-semibold tracking-wide text-white leading-tight">
-                PRANA SANCTUARY
+              <h1
+                className="font-serif-editorial text-lg sm:text-xl font-normal tracking-wide leading-tight"
+                style={{ color: 'var(--ink)' }}
+              >
+                Prana Sanctuary
               </h1>
-              <p className="text-[11px] uppercase tracking-widest text-slate-400">
-                Pranayama • Reiki • Deep Meditation
+              <p
+                className="font-sanskrit text-[11px] tracking-wide leading-tight mt-0.5"
+                style={{ color: 'var(--ink-muted)' }}
+              >
+                प्राणायाम · रेकी · ध्यान
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden md:flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300">
-              <span className="flex items-center gap-1 text-amber-300">
-                <Flame className="w-3.5 h-3.5" /> {streakDays}d streak
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div
+              className="hidden md:flex items-center gap-3 px-3.5 py-1.5 rounded-full border text-xs"
+              style={{
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--ink-muted)',
+              }}
+            >
+              <span className="flex items-center gap-1.5" style={{ color: 'var(--turmeric-ink)' }}>
+                <Flame className="w-3.5 h-3.5" /> {streakDays}d
               </span>
-              <span className="text-slate-700">|</span>
-              <span className="flex items-center gap-1 text-teal-300">
-                <Clock className="w-3.5 h-3.5" /> {totalMinutes}m mindful
+              <span style={{ color: 'var(--border-strong)' }}>|</span>
+              <span className="flex items-center gap-1.5" style={{ color: 'var(--sage-ink)' }}>
+                <Clock className="w-3.5 h-3.5" /> {totalMinutes}m
               </span>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              className="p-2.5 rounded-xl btn-ghost"
+              title={theme === 'dark' ? 'Switch to sage-cream light mode' : 'Switch to forest-espresso night mode'}
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4" style={{ color: 'var(--turmeric-ink)' }} />
+              ) : (
+                <Moon className="w-4 h-4" style={{ color: 'var(--sage-ink)' }} />
+              )}
+            </button>
 
             <button
               type="button"
               onClick={() =>
                 setAudioSettings((prev) => ({ ...prev, masterMuted: !prev.masterMuted }))
               }
-              className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300 hover:text-white transition"
+              className="p-2.5 rounded-xl btn-ghost"
+              style={{
+                color: audioSettings.masterMuted ? 'var(--danger)' : 'var(--sage-ink)',
+              }}
               title="Toggle Mute (M)"
+              aria-label="Toggle mute"
             >
               {audioSettings.masterMuted ? (
-                <VolumeX className="w-4 h-4 text-rose-400" />
+                <VolumeX className="w-4 h-4" />
               ) : (
-                <Volume2 className="w-4 h-4 text-teal-300" />
+                <Volume2 className="w-4 h-4" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-xs font-medium text-slate-200 flex items-center gap-2 transition"
+              className="px-3.5 py-2 rounded-xl btn-ghost text-xs font-medium flex items-center gap-2"
             >
-              <Sliders className="w-4 h-4 text-teal-400" />
-              <span className="hidden sm:inline">Sound & Voice</span>
-              {voiceSettings.enabled && <Mic className="w-3.5 h-3.5 text-amber-300" />}
+              <Sliders className="w-3.5 h-3.5" style={{ color: 'var(--sage)' }} />
+              <span className="hidden sm:inline" style={{ color: 'var(--ink)' }}>
+                Sound &amp; Voice
+              </span>
+              {voiceSettings.enabled && (
+                <Mic className="w-3.5 h-3.5" style={{ color: 'var(--turmeric)' }} />
+              )}
             </button>
           </div>
         </div>
 
         {/* Tab Bar */}
-        <nav className="max-w-7xl mx-auto px-3 sm:px-6 flex gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar pb-2.5">
+        <nav className="max-w-6xl mx-auto px-3 sm:px-6 flex gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar pb-3">
           {(
             [
               { id: 'pranayama', label: 'Pranayama', icon: Wind },
               { id: 'reiki', label: 'Reiki Healing', icon: Sparkles },
-              { id: 'meditation', label: 'Meditation & CO2', icon: Moon },
-              { id: 'routines', label: 'Routine Builder', icon: Layers },
-              { id: 'analytics', label: 'Prana Analytics', icon: BarChart3 },
+              { id: 'meditation', label: 'Meditation & CO₂', icon: Moon },
+              { id: 'routines', label: 'Routines', icon: Layers },
+              { id: 'analytics', label: 'Journal', icon: BarChart3 },
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;
@@ -250,13 +332,14 @@ export function App() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 whitespace-nowrap transition border ${
-                  active
-                    ? 'bg-teal-400/15 border-teal-400/45 text-teal-200 shadow-[0_0_18px_rgba(45,212,191,0.12)]'
-                    : 'bg-transparent border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
-                }`}
+                className="px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 whitespace-nowrap transition-colors border"
+                style={{
+                  backgroundColor: active ? 'var(--sage-soft)' : 'transparent',
+                  borderColor: active ? 'var(--sage-border)' : 'transparent',
+                  color: active ? 'var(--sage-ink)' : 'var(--ink-muted)',
+                }}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-3.5 h-3.5" />
                 {tab.label}
               </button>
             );
@@ -265,38 +348,93 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 pb-28">
         {activeTab === 'pranayama' && (
           <div className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {/* Serene Editorial Intro */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b" style={{ borderColor: 'var(--border)' }}>
+              <div className="space-y-1.5 max-w-xl">
+                <p
+                  className="font-sanskrit text-sm"
+                  style={{ color: 'var(--turmeric-ink)' }}
+                >
+                  प्राणस्य इदं वशं सर्वम्
+                </p>
+                <h2
+                  className="font-serif-editorial text-3xl sm:text-4xl font-normal tracking-tight leading-tight"
+                  style={{ color: 'var(--ink)' }}
+                >
+                  Return to steady breath
+                </h2>
+                <p
+                  className="text-sm reading-prose pt-1"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  Choose a classical pranayama rhythm below. Each practice guides Puraka, Kumbhaka, and Rechaka with soft singing bowl chimes and synchronized voice cues.
+                </p>
+              </div>
+
+              <div
+                className="text-[11px] uppercase tracking-[0.16em] flex items-center gap-2 pb-1"
+                style={{ color: 'var(--ink-subtle)' }}
+              >
+                <span>Puraka</span>
+                <span>·</span>
+                <span>Kumbhaka</span>
+                <span>·</span>
+                <span>Rechaka</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
               {PRANAYAMA_PROTOCOLS.map((proto) => (
-                <div
+                <article
                   key={proto.id}
-                  className="glass-panel rounded-3xl p-6 flex flex-col justify-between border border-slate-800/80 hover:border-teal-400/35 transition"
+                  className="sanctuary-panel rounded-3xl p-6 sm:p-7 flex flex-col justify-between hover:border-[var(--sage-border)]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className="w-2.5 h-2.5 rounded-full"
-                        style={{
-                          backgroundColor: proto.accentColor,
-                          boxShadow: `0 0 12px ${proto.accentColor}`,
-                        }}
+                        style={{ backgroundColor: proto.accentColor }}
                       />
-                      <span className="text-[11px] uppercase tracking-widest text-slate-400">
-                        {proto.defaultRounds} Rounds
+                      <span
+                        className="text-[11px] uppercase tracking-[0.14em]"
+                        style={{ color: 'var(--ink-subtle)' }}
+                      >
+                        {proto.defaultRounds} rounds
                       </span>
                     </div>
 
-                    <h3 className="mt-3 text-xl font-semibold text-white">{proto.name}</h3>
-                    <p className="text-xs text-teal-300/90 mt-0.5">{proto.sanskritName}</p>
-                    <p className="mt-3 text-sm text-slate-400 leading-relaxed">{proto.description}</p>
+                    <h3
+                      className="mt-4 font-serif-editorial text-2xl font-normal leading-snug"
+                      style={{ color: 'var(--ink)' }}
+                    >
+                      {proto.name}
+                    </h3>
+                    <p
+                      className="text-xs mt-1 tracking-wide"
+                      style={{ color: 'var(--sage-ink)' }}
+                    >
+                      {proto.sanskritName}
+                    </p>
+                    <p
+                      className="mt-3.5 text-sm reading-prose"
+                      style={{ color: 'var(--ink-muted)' }}
+                    >
+                      {proto.description}
+                    </p>
 
                     <div className="mt-4 flex flex-wrap gap-1.5">
                       {proto.benefits.map((b) => (
                         <span
                           key={b}
-                          className="px-2.5 py-0.5 rounded-full text-[11px] bg-slate-900/80 border border-slate-800 text-slate-300"
+                          className="px-2.5 py-0.5 rounded-full text-[11px] border"
+                          style={{
+                            backgroundColor: 'var(--surface-inset)',
+                            borderColor: 'var(--border)',
+                            color: 'var(--ink-muted)',
+                          }}
                         >
                           {b}
                         </span>
@@ -305,10 +443,15 @@ export function App() {
 
                     {/* Inline Customizers for Box Breathing & Kapalbhati */}
                     {proto.customizable === 'box' && (
-                      <div className="mt-4 p-3 rounded-2xl bg-slate-900/70 border border-slate-800">
-                        <div className="flex justify-between text-xs mb-1.5">
-                          <span className="text-slate-300">Box Ratio Duration</span>
-                          <span className="text-teal-300 font-semibold">{boxSeconds}s each</span>
+                      <div className="mt-5 p-3.5 rounded-2xl sanctuary-inset">
+                        <div className="flex justify-between text-xs mb-2">
+                          <span style={{ color: 'var(--ink-muted)' }}>Box Ratio Duration</span>
+                          <span
+                            className="font-medium tabular-nums"
+                            style={{ color: 'var(--sage-ink)' }}
+                          >
+                            {boxSeconds}s each
+                          </span>
                         </div>
                         <input
                           type="range"
@@ -323,23 +466,38 @@ export function App() {
                     )}
 
                     {proto.customizable === 'kapalbhati' && (
-                      <div className="mt-4 p-3 rounded-2xl bg-slate-900/70 border border-slate-800">
-                        <div className="text-xs text-slate-300 mb-2">Strokes Per Round</div>
+                      <div className="mt-5 p-3.5 rounded-2xl sanctuary-inset">
+                        <div
+                          className="text-xs mb-2"
+                          style={{ color: 'var(--ink-muted)' }}
+                        >
+                          Strokes Per Round
+                        </div>
                         <div className="flex gap-2">
-                          {([30, 50, 100] as const).map((cnt) => (
-                            <button
-                              key={cnt}
-                              type="button"
-                              onClick={() => setKapalbhatiStrokes(cnt)}
-                              className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition ${
-                                kapalbhatiStrokes === cnt
-                                  ? 'bg-amber-400/20 border-amber-400 text-amber-200'
-                                  : 'bg-slate-950 border-slate-800 text-slate-400'
-                              }`}
-                            >
-                              {cnt}
-                            </button>
-                          ))}
+                          {([30, 50, 100] as const).map((cnt) => {
+                            const selected = kapalbhatiStrokes === cnt;
+                            return (
+                              <button
+                                key={cnt}
+                                type="button"
+                                onClick={() => setKapalbhatiStrokes(cnt)}
+                                className="flex-1 py-1.5 rounded-lg text-xs font-medium border transition-colors tabular-nums"
+                                style={{
+                                  backgroundColor: selected
+                                    ? 'var(--turmeric-soft)'
+                                    : 'var(--surface)',
+                                  borderColor: selected
+                                    ? 'var(--turmeric-border)'
+                                    : 'var(--border)',
+                                  color: selected
+                                    ? 'var(--turmeric-ink)'
+                                    : 'var(--ink-muted)',
+                                }}
+                              >
+                                {cnt}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
@@ -348,36 +506,55 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => launchPranayama(proto)}
-                    className="mt-6 w-full py-3 rounded-2xl bg-teal-400/15 hover:bg-teal-400 hover:text-slate-950 border border-teal-400/40 text-teal-200 font-semibold text-sm flex items-center justify-center gap-2 transition"
+                    className="mt-6 w-full py-3 rounded-2xl btn-sage-soft font-medium text-sm flex items-center justify-center gap-2"
                   >
-                    <Play className="w-4 h-4 fill-current" />
+                    <Play className="w-3.5 h-3.5 fill-current" />
                     Begin Practice
                   </button>
-                </div>
+                </article>
               ))}
 
               {/* Custom Ratio Builder Card */}
-              <div className="glass-panel rounded-3xl p-6 flex flex-col justify-between border border-amber-400/25">
+              <article
+                className="sanctuary-panel rounded-3xl p-6 sm:p-7 flex flex-col justify-between"
+                style={{ borderColor: 'var(--turmeric-border)' }}
+              >
                 <div>
-                  <span className="text-[11px] uppercase tracking-widest text-amber-300 font-semibold">
-                    Custom Ratio Builder
+                  <span
+                    className="text-[11px] uppercase tracking-[0.16em] font-medium"
+                    style={{ color: 'var(--turmeric-ink)' }}
+                  >
+                    Custom Ratio
                   </span>
-                  <h3 className="mt-2 text-xl font-semibold text-white">Personalized Pranayama</h3>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Tailor your exact inhale, retention, exhalation, and pause durations.
+                  <h3
+                    className="mt-3 font-serif-editorial text-2xl font-normal leading-snug"
+                    style={{ color: 'var(--ink)' }}
+                  >
+                    Personalized Pranayama
+                  </h3>
+                  <p
+                    className="mt-2 text-sm reading-prose"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    Tailor your exact Puraka, Antara Kumbhaka, Rechaka, and Bahya Kumbhaka durations.
                   </p>
 
-                  <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="mt-5 grid grid-cols-2 gap-3">
                     {(
                       [
-                        { key: 'inhale', label: 'Inhale (s)' },
+                        { key: 'inhale', label: 'Puraka · In (s)' },
                         { key: 'holdIn', label: 'Hold In (s)' },
-                        { key: 'exhale', label: 'Exhale (s)' },
-                        { key: 'holdOut', label: 'Pause (s)' },
+                        { key: 'exhale', label: 'Rechaka · Out (s)' },
+                        { key: 'holdOut', label: 'Pause Out (s)' },
                       ] as const
                     ).map((f) => (
-                      <div key={f.key} className="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
-                        <label className="block text-[11px] text-slate-400 mb-1">{f.label}</label>
+                      <div key={f.key} className="p-3 rounded-xl sanctuary-inset">
+                        <label
+                          className="block text-[11px] mb-1.5"
+                          style={{ color: 'var(--ink-muted)' }}
+                        >
+                          {f.label}
+                        </label>
                         <input
                           type="number"
                           min={f.key === 'inhale' || f.key === 'exhale' ? 2 : 0}
@@ -389,14 +566,16 @@ export function App() {
                               [f.key]: Math.max(0, parseInt(e.target.value, 10) || 0),
                             }))
                           }
-                          className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-sm text-white"
+                          className="w-full sanctuary-input rounded-lg px-2.5 py-1.5 text-sm tabular-nums"
                         />
                       </div>
                     ))}
                   </div>
 
-                  <div className="mt-3 flex items-center justify-between p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
-                    <span className="text-xs text-slate-300">Rounds</span>
+                  <div className="mt-3 flex items-center justify-between p-3 rounded-xl sanctuary-inset">
+                    <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                      Rounds
+                    </span>
                     <input
                       type="number"
                       min={1}
@@ -408,7 +587,7 @@ export function App() {
                           rounds: Math.max(1, parseInt(e.target.value, 10) || 1),
                         }))
                       }
-                      className="w-20 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-sm text-white text-center"
+                      className="w-20 sanctuary-input rounded-lg px-2.5 py-1 text-sm text-center tabular-nums"
                     />
                   </div>
                 </div>
@@ -430,53 +609,87 @@ export function App() {
                       rounds: customRatio.rounds,
                     });
                   }}
-                  className="mt-6 w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 transition"
+                  className="mt-6 w-full py-3 rounded-2xl btn-turmeric font-medium text-sm flex items-center justify-center gap-2 tabular-nums"
                 >
-                  <Play className="w-4 h-4 fill-current" />
+                  <Play className="w-3.5 h-3.5 fill-current" />
                   Start {customRatio.inhale}-{customRatio.holdIn}-{customRatio.exhale}-{customRatio.holdOut}
                 </button>
-              </div>
+              </article>
             </div>
           </div>
         )}
 
         {activeTab === 'reiki' && (
-          <div className="space-y-8">
-            <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800/80 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
-                <div>
-                  <h2 className="text-2xl font-semibold text-white">Reiki Self-Healing & Energy Timer</h2>
-                  <p className="text-sm text-slate-400 mt-1">
-                    Guided 7-Chakra hand positions with Tibetan singing bowl chimes every 3 minutes
+          <div className="space-y-6">
+            <div className="sanctuary-panel rounded-3xl p-6 sm:p-9 space-y-8">
+              <div
+                className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b pb-6"
+                style={{ borderColor: 'var(--border)' }}
+              >
+                <div className="space-y-1.5 max-w-xl">
+                  <p
+                    className="font-sanskrit text-sm"
+                    style={{ color: 'var(--turmeric-ink)' }}
+                  >
+                    सप्त चक्र ध्यान · Seven Centers
+                  </p>
+                  <h2
+                    className="font-serif-editorial text-3xl font-normal leading-tight"
+                    style={{ color: 'var(--ink)' }}
+                  >
+                    Reiki Self-Healing Sanctuary
+                  </h2>
+                  <p
+                    className="text-sm reading-prose pt-1"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    Guided hand placements through all seven energy centers, paced with Tibetan singing bowl chimes every three minutes.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex rounded-xl bg-slate-900 p-1 border border-slate-800">
-                    {([15, 30, 60] as const).map((mins) => (
-                      <button
-                        key={mins}
-                        type="button"
-                        onClick={() => setReikiDuration(mins)}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                          reikiDuration === mins
-                            ? 'bg-teal-400 text-slate-950'
-                            : 'text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        {mins} Min
-                      </button>
-                    ))}
+                  <div
+                    className="flex rounded-full p-1 border"
+                    style={{
+                      backgroundColor: 'var(--surface-inset)',
+                      borderColor: 'var(--border)',
+                    }}
+                  >
+                    {([15, 30, 60] as const).map((mins) => {
+                      const active = reikiDuration === mins;
+                      return (
+                        <button
+                          key={mins}
+                          type="button"
+                          onClick={() => setReikiDuration(mins)}
+                          className="px-4 py-1.5 rounded-full text-xs font-medium transition-colors"
+                          style={{
+                            backgroundColor: active ? 'var(--sage)' : 'transparent',
+                            color: active ? 'var(--accent-ink)' : 'var(--ink-muted)',
+                          }}
+                        >
+                          {mins} min
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer px-3 py-2 rounded-xl bg-slate-900/70 border border-slate-800">
+                  <label
+                    className="flex items-center gap-2 text-xs cursor-pointer px-3.5 py-2 rounded-full border"
+                    style={{
+                      backgroundColor: 'var(--surface-inset)',
+                      borderColor: 'var(--border)',
+                      color: 'var(--ink-muted)',
+                    }}
+                  >
                     <input
                       type="checkbox"
                       checked={reikiAffirmations}
                       onChange={(e) => setReikiAffirmations(e.target.checked)}
-                      className="w-4 h-4 accent-teal-400"
+                      className="w-3.5 h-3.5"
+                      style={{ accentColor: 'var(--sage)' }}
                     />
-                    Spoken Affirmations
+                    Affirmations
                   </label>
 
                   <button
@@ -490,10 +703,10 @@ export function App() {
                         spokenAffirmations: reikiAffirmations,
                       })
                     }
-                    className="px-5 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-semibold text-sm flex items-center gap-2 shadow-[0_0_24px_rgba(45,212,191,0.3)] transition"
+                    className="px-5 py-2.5 rounded-full btn-sage font-medium text-sm flex items-center gap-2"
                   >
-                    <Play className="w-4 h-4 fill-current" />
-                    Begin Reiki Session
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    Begin Session
                   </button>
                 </div>
               </div>
@@ -509,24 +722,40 @@ export function App() {
         {activeTab === 'meditation' && (
           <div className="space-y-8">
             {/* Silent / Ambient Meditation Timer */}
-            <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800/80 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="sanctuary-panel rounded-3xl p-6 sm:p-9 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="space-y-2 max-w-xl">
-                <span className="text-xs uppercase tracking-widest text-violet-300 font-semibold">
-                  Deep Meditation Sanctuary
-                </span>
-                <h2 className="text-2xl font-semibold text-white">Silent & Ambient Meditation Timer</h2>
-                <p className="text-sm text-slate-400">
-                  Enter pure stillness with gentle Tibetan singing bowl interval bells. Pair with our 4–7 Hz Theta binaural waves or Tanpura drone in Sound & Voice.
+                <p
+                  className="font-sanskrit text-sm"
+                  style={{ color: 'var(--sage-ink)' }}
+                >
+                  ध्यान · Deep Stillness
+                </p>
+                <h2
+                  className="font-serif-editorial text-3xl font-normal leading-tight"
+                  style={{ color: 'var(--ink)' }}
+                >
+                  Silent &amp; Ambient Meditation
+                </h2>
+                <p
+                  className="text-sm reading-prose pt-1"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  Sit in quiet awareness accompanied by gentle singing bowl interval bells. Layer a warm Tanpura drone or 4–6 Hz Theta tone from the ambient bar below.
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 w-full md:w-auto">
-                <div className="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
-                  <label className="block text-[11px] text-slate-400 mb-1">Duration (min)</label>
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 w-full lg:w-auto">
+                <div className="p-3 rounded-2xl sanctuary-inset min-w-[130px]">
+                  <label
+                    className="block text-[10px] uppercase tracking-[0.16em] mb-1.5"
+                    style={{ color: 'var(--ink-subtle)' }}
+                  >
+                    Duration
+                  </label>
                   <select
                     value={meditationMinutes}
                     onChange={(e) => setMeditationMinutes(parseInt(e.target.value, 10))}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm text-white"
+                    className="w-full sanctuary-input rounded-lg px-2.5 py-1.5 text-sm"
                   >
                     {[5, 10, 15, 20, 30, 45, 60].map((m) => (
                       <option key={m} value={m}>
@@ -536,12 +765,17 @@ export function App() {
                   </select>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-slate-900/80 border border-slate-800">
-                  <label className="block text-[11px] text-slate-400 mb-1">Interval Bell</label>
+                <div className="p-3 rounded-2xl sanctuary-inset min-w-[130px]">
+                  <label
+                    className="block text-[10px] uppercase tracking-[0.16em] mb-1.5"
+                    style={{ color: 'var(--ink-subtle)' }}
+                  >
+                    Interval Bell
+                  </label>
                   <select
                     value={meditationBellInterval}
                     onChange={(e) => setMeditationBellInterval(parseInt(e.target.value, 10))}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm text-white"
+                    className="w-full sanctuary-input rounded-lg px-2.5 py-1.5 text-sm"
                   >
                     {[1, 3, 5, 10, 15].map((m) => (
                       <option key={m} value={m}>
@@ -561,9 +795,9 @@ export function App() {
                       bellIntervalMinutes: meditationBellInterval,
                     })
                   }
-                  className="col-span-2 px-6 py-3.5 rounded-2xl bg-violet-400 hover:bg-violet-300 text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 transition"
+                  className="col-span-2 px-6 py-3.5 rounded-2xl btn-sage font-medium text-sm flex items-center justify-center gap-2"
                 >
-                  <Play className="w-4 h-4 fill-current" />
+                  <Play className="w-3.5 h-3.5 fill-current" />
                   Begin Stillness
                 </button>
               </div>
@@ -601,6 +835,15 @@ export function App() {
 
         {activeTab === 'analytics' && <AnalyticsDashboard analytics={analytics} />}
       </main>
+
+      {/* Discreet Calm Ambient Audio Dock */}
+      {!activeSession && (
+        <AmbientAudioDock
+          audioSettings={audioSettings}
+          onChangeAudio={setAudioSettings}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
 
       {/* Pre-Session Mood Check-In */}
       {pendingSession && (

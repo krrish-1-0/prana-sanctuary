@@ -4,7 +4,6 @@ import {
   VolumeX,
   X,
   Mic,
-  Sparkles,
   Waves,
   Bell,
   Vibrate,
@@ -50,22 +49,39 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm">
-      <div className="w-full sm:max-w-md h-[100dvh] overflow-y-auto glass-panel border-l border-slate-800 p-5 sm:p-6 pb-10 space-y-6">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+    <div
+      className="fixed inset-0 z-50 flex justify-end backdrop-blur-sm"
+      style={{ backgroundColor: 'var(--backdrop-scrim)' }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="w-full sm:max-w-md h-[100dvh] overflow-y-auto border-l p-5 sm:p-7 pb-12 space-y-6"
+        style={{
+          backgroundColor: 'var(--surface)',
+          borderColor: 'var(--border)',
+        }}
+      >
+        <div
+          className="flex items-center justify-between border-b pb-4"
+          style={{ borderColor: 'var(--border)' }}
+        >
           <div>
-            <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-teal-400" />
-              Sanctuary Audio & Voice
+            <h2
+              className="font-serif-editorial text-2xl font-normal"
+              style={{ color: 'var(--ink)' }}
+            >
+              Audio &amp; Voice
             </h2>
-            <p className="text-xs text-slate-400">
-              100% live procedural soundscapes & synchronized voice
+            <p className="text-xs mt-0.5" style={{ color: 'var(--ink-muted)' }}>
+              Procedural soundscapes &amp; synchronized guidance
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg bg-slate-900/80 text-slate-300 hover:text-white border border-slate-800"
+            className="p-2 rounded-xl btn-ghost"
             aria-label="Close settings"
           >
             <X className="w-4 h-4" />
@@ -77,11 +93,12 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
           <button
             type="button"
             onClick={() => onChangeAudio({ ...audioSettings, masterMuted: !audioSettings.masterMuted })}
-            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-medium transition ${
-              audioSettings.masterMuted
-                ? 'bg-rose-950/50 border-rose-500/40 text-rose-200'
-                : 'bg-slate-900/70 border-slate-700/60 text-teal-300'
-            }`}
+            className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-medium transition-colors"
+            style={{
+              backgroundColor: audioSettings.masterMuted ? 'var(--danger-soft)' : 'var(--sage-soft)',
+              borderColor: audioSettings.masterMuted ? 'var(--danger-border)' : 'var(--sage-border)',
+              color: audioSettings.masterMuted ? 'var(--danger)' : 'var(--sage-ink)',
+            }}
           >
             {audioSettings.masterMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             {audioSettings.masterMuted ? 'Muted (M)' : 'Audio Active'}
@@ -90,11 +107,12 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
           <button
             type="button"
             onClick={() => onToggleHaptics(!hapticsEnabled)}
-            className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-medium transition ${
-              hapticsEnabled
-                ? 'bg-teal-950/40 border-teal-500/40 text-teal-300'
-                : 'bg-slate-900/70 border-slate-800 text-slate-400'
-            }`}
+            className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-medium transition-colors"
+            style={{
+              backgroundColor: hapticsEnabled ? 'var(--turmeric-soft)' : 'var(--surface-inset)',
+              borderColor: hapticsEnabled ? 'var(--turmeric-border)' : 'var(--border)',
+              color: hapticsEnabled ? 'var(--turmeric-ink)' : 'var(--ink-muted)',
+            }}
           >
             <Vibrate className="w-4 h-4" />
             Haptics {hapticsEnabled ? 'On' : 'Off'}
@@ -102,9 +120,12 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
         </div>
 
         {/* Independent Volume Mixer */}
-        <section className="space-y-4 rounded-2xl bg-slate-900/50 border border-slate-800/80 p-4">
-          <h3 className="text-xs uppercase tracking-widest text-slate-400 font-semibold flex items-center gap-2">
-            <Waves className="w-4 h-4 text-teal-400" />
+        <section className="space-y-4 rounded-2xl sanctuary-inset p-5">
+          <h3
+            className="text-[11px] uppercase tracking-[0.16em] font-medium flex items-center gap-2"
+            style={{ color: 'var(--ink-muted)' }}
+          >
+            <Waves className="w-4 h-4" style={{ color: 'var(--sage)' }} />
             Soundscape Mixer
           </h3>
 
@@ -136,7 +157,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
               audioEngine.unlock();
               audioEngine.playSingingBowl(256, 4.2);
             }}
-            className="w-full py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-medium flex items-center justify-center gap-2 transition"
+            className="w-full py-2.5 rounded-xl btn-turmeric-soft text-xs font-medium flex items-center justify-center gap-2"
           >
             <Bell className="w-3.5 h-3.5" />
             Strike Tibetan Singing Bowl
@@ -144,11 +165,15 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
         </section>
 
         {/* Tanpura Drone & Binaural Presets */}
-        <section className="space-y-4 rounded-2xl bg-slate-900/50 border border-slate-800/80 p-4">
-          <div className="flex items-center justify-between">
+        <section className="space-y-4 rounded-2xl sanctuary-inset p-5">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <div className="text-sm font-medium text-white">Tanpura / Om Drone</div>
-              <div className="text-xs text-slate-400">Harmonic Sa-Pa-Sa resonance</div>
+              <div className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
+                Tanpura / Om Drone
+              </div>
+              <div className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                Harmonic Sa-Pa-Sa resonance
+              </div>
             </div>
             <input
               type="checkbox"
@@ -157,33 +182,45 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 audioEngine.unlock();
                 onChangeAudio({ ...audioSettings, droneEnabled: e.target.checked });
               }}
-              className="w-4 h-4 accent-teal-400 cursor-pointer"
+              className="w-4 h-4 cursor-pointer"
+              style={{ accentColor: 'var(--sage)' }}
             />
           </div>
           <div className="flex gap-2">
-            {(['C#', 'D'] as DroneTuning[]).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => {
-                  audioEngine.unlock();
-                  onChangeAudio({ ...audioSettings, droneTuning: t, droneEnabled: true });
-                }}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition ${
-                  audioSettings.droneTuning === t && audioSettings.droneEnabled
-                    ? 'bg-teal-500/20 border-teal-400/50 text-teal-200'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {t} Tuning ({t === 'C#' ? '138.6 Hz' : '146.8 Hz'})
-              </button>
-            ))}
+            {(['C#', 'D'] as DroneTuning[]).map((t) => {
+              const active = audioSettings.droneTuning === t && audioSettings.droneEnabled;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    audioEngine.unlock();
+                    onChangeAudio({ ...audioSettings, droneTuning: t, droneEnabled: true });
+                  }}
+                  className="flex-1 py-2 rounded-xl text-xs font-medium border transition-colors"
+                  style={{
+                    backgroundColor: active ? 'var(--sage-soft)' : 'var(--surface)',
+                    borderColor: active ? 'var(--sage-border)' : 'var(--border)',
+                    color: active ? 'var(--sage-ink)' : 'var(--ink-muted)',
+                  }}
+                >
+                  {t} Tuning ({t === 'C#' ? '138.6 Hz' : '146.8 Hz'})
+                </button>
+              );
+            })}
           </div>
 
-          <div className="border-t border-slate-800 pt-3 flex items-center justify-between">
+          <div
+            className="border-t pt-4 flex items-center justify-between gap-2"
+            style={{ borderColor: 'var(--border)' }}
+          >
             <div>
-              <div className="text-sm font-medium text-white">Solfeggio & Binaural Waves</div>
-              <div className="text-xs text-slate-400">Use headphones for stereo Theta split</div>
+              <div className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
+                Solfeggio &amp; Binaural Waves
+              </div>
+              <div className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                Headphones recommended for stereo Theta split
+              </div>
             </div>
             <input
               type="checkbox"
@@ -192,7 +229,8 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 audioEngine.unlock();
                 onChangeAudio({ ...audioSettings, binauralEnabled: e.target.checked });
               }}
-              className="w-4 h-4 accent-teal-400 cursor-pointer"
+              className="w-4 h-4 cursor-pointer"
+              style={{ accentColor: 'var(--sage)' }}
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -203,69 +241,86 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 { id: 'theta-4hz', label: '4 Hz Theta Deep' },
                 { id: 'theta-6hz', label: '6 Hz Theta Calm' },
               ] as Array<{ id: BinauralPreset; label: string }>
-            ).map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  audioEngine.unlock();
-                  onChangeAudio({ ...audioSettings, binauralPreset: p.id, binauralEnabled: true });
-                }}
-                className={`py-1.5 px-2 rounded-lg text-xs font-medium border transition ${
-                  audioSettings.binauralPreset === p.id && audioSettings.binauralEnabled
-                    ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+            ).map((p) => {
+              const active = audioSettings.binauralPreset === p.id && audioSettings.binauralEnabled;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    audioEngine.unlock();
+                    onChangeAudio({ ...audioSettings, binauralPreset: p.id, binauralEnabled: true });
+                  }}
+                  className="py-2 px-2 rounded-xl text-xs font-medium border transition-colors"
+                  style={{
+                    backgroundColor: active ? 'var(--turmeric-soft)' : 'var(--surface)',
+                    borderColor: active ? 'var(--turmeric-border)' : 'var(--border)',
+                    color: active ? 'var(--turmeric-ink)' : 'var(--ink-muted)',
+                  }}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
           </div>
         </section>
 
         {/* Voice Guidance Engine */}
-        <section className="space-y-4 rounded-2xl bg-slate-900/50 border border-slate-800/80 p-4">
+        <section className="space-y-4 rounded-2xl sanctuary-inset p-5">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs uppercase tracking-widest text-slate-400 font-semibold flex items-center gap-2">
-              <Mic className="w-4 h-4 text-teal-400" />
-              Synchronized Voice Engine
+            <h3
+              className="text-[11px] uppercase tracking-[0.16em] font-medium flex items-center gap-2"
+              style={{ color: 'var(--ink-muted)' }}
+            >
+              <Mic className="w-4 h-4" style={{ color: 'var(--sage)' }} />
+              Voice Guidance
             </h3>
-            <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <label
+              className="flex items-center gap-2 text-xs cursor-pointer"
+              style={{ color: 'var(--ink)' }}
+            >
               <input
                 type="checkbox"
                 checked={voiceSettings.enabled}
                 onChange={(e) => onChangeVoice({ ...voiceSettings, enabled: e.target.checked })}
-                className="w-4 h-4 accent-teal-400"
+                className="w-4 h-4"
+                style={{ accentColor: 'var(--sage)' }}
               />
               Enabled
             </label>
           </div>
 
-          {/* Gender Filter */}
           <div className="flex gap-1.5">
-            {(['all', 'female', 'male'] as VoiceGenderFilter[]).map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => onChangeVoice({ ...voiceSettings, genderFilter: g, selectedVoiceURI: '' })}
-                className={`flex-1 py-1.5 rounded-lg text-xs capitalize border transition ${
-                  voiceSettings.genderFilter === g
-                    ? 'bg-teal-500/20 border-teal-400/50 text-teal-200'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-400'
-                }`}
-              >
-                {g === 'all' ? 'All Voices' : g}
-              </button>
-            ))}
+            {(['all', 'female', 'male'] as VoiceGenderFilter[]).map((g) => {
+              const active = voiceSettings.genderFilter === g;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() =>
+                    onChangeVoice({ ...voiceSettings, genderFilter: g, selectedVoiceURI: '' })
+                  }
+                  className="flex-1 py-1.5 rounded-lg text-xs capitalize border transition-colors"
+                  style={{
+                    backgroundColor: active ? 'var(--sage-soft)' : 'var(--surface)',
+                    borderColor: active ? 'var(--sage-border)' : 'var(--border)',
+                    color: active ? 'var(--sage-ink)' : 'var(--ink-muted)',
+                  }}
+                >
+                  {g === 'all' ? 'All Voices' : g}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Browser Voice Selector */}
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Local Neural / Device Voice</label>
+            <label className="block text-xs mb-1.5" style={{ color: 'var(--ink-muted)' }}>
+              Local Neural / Device Voice
+            </label>
             <select
               value={voiceSettings.selectedVoiceURI}
               onChange={(e) => onChangeVoice({ ...voiceSettings, selectedVoiceURI: e.target.value })}
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-teal-400/50"
+              className="w-full rounded-xl sanctuary-input px-3 py-2 text-xs"
             >
               <option value="">Auto-Select Best Natural Voice</option>
               {voices.map((v) => (
@@ -301,19 +356,25 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 true
               )
             }
-            className="w-full py-2 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/35 text-teal-200 text-xs font-medium flex items-center justify-center gap-2 transition"
+            className="w-full py-2.5 rounded-xl btn-sage-soft text-xs font-medium flex items-center justify-center gap-2"
           >
             <Play className="w-3.5 h-3.5" />
             Test Synchronized Voice
           </button>
 
           {/* Optional Pro AI Voice Hook */}
-          <div className="border-t border-slate-800 pt-3 space-y-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-amber-300">
+          <div
+            className="border-t pt-4 space-y-2.5"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <div
+              className="flex items-center gap-1.5 text-xs font-medium"
+              style={{ color: 'var(--turmeric-ink)' }}
+            >
               <KeyRound className="w-3.5 h-3.5" />
-              Optional Pro AI Studio Voice (ElevenLabs / OpenAI)
+              Optional Studio AI Voice (ElevenLabs / OpenAI)
             </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+            <p className="text-[11px] reading-prose" style={{ color: 'var(--ink-subtle)' }}>
               Paste an optional API key to stream studio neural voices. Stored locally in your browser; falls back seamlessly to local speech.
             </p>
             <select
@@ -324,7 +385,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                   provider: e.target.value as VoiceSettings['provider'],
                 })
               }
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200"
+              className="w-full rounded-xl sanctuary-input px-3 py-2 text-xs"
             >
               <option value="browser">Local Neural Voice (Zero Setup)</option>
               <option value="elevenlabs">ElevenLabs Studio TTS</option>
@@ -337,15 +398,19 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                   type="password"
                   placeholder="ElevenLabs API Key (xi-api-key)"
                   value={voiceSettings.elevenLabsApiKey}
-                  onChange={(e) => onChangeVoice({ ...voiceSettings, elevenLabsApiKey: e.target.value })}
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200"
+                  onChange={(e) =>
+                    onChangeVoice({ ...voiceSettings, elevenLabsApiKey: e.target.value })
+                  }
+                  className="w-full rounded-xl sanctuary-input px-3 py-2 text-xs"
                 />
                 <input
                   type="text"
                   placeholder="Voice ID (default: Rachel)"
                   value={voiceSettings.elevenLabsVoiceId}
-                  onChange={(e) => onChangeVoice({ ...voiceSettings, elevenLabsVoiceId: e.target.value })}
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200"
+                  onChange={(e) =>
+                    onChangeVoice({ ...voiceSettings, elevenLabsVoiceId: e.target.value })
+                  }
+                  className="w-full rounded-xl sanctuary-input px-3 py-2 text-xs"
                 />
               </div>
             )}
@@ -356,8 +421,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                   type="password"
                   placeholder="OpenAI API Key (sk-...)"
                   value={voiceSettings.openAiApiKey}
-                  onChange={(e) => onChangeVoice({ ...voiceSettings, openAiApiKey: e.target.value })}
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200"
+                  onChange={(e) =>
+                    onChangeVoice({ ...voiceSettings, openAiApiKey: e.target.value })
+                  }
+                  className="w-full rounded-xl sanctuary-input px-3 py-2 text-xs"
                 />
                 <select
                   value={voiceSettings.openAiVoice}
@@ -367,7 +434,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                       openAiVoice: e.target.value as VoiceSettings['openAiVoice'],
                     })
                   }
-                  className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-200"
+                  className="w-full rounded-xl sanctuary-input px-3 py-2 text-xs"
                 >
                   {['nova', 'shimmer', 'alloy', 'echo', 'fable', 'onyx'].map((v) => (
                     <option key={v} value={v}>
@@ -404,9 +471,9 @@ const SliderRow: React.FC<SliderRowProps> = ({
   onChange,
 }) => (
   <div>
-    <div className="flex justify-between text-xs mb-1">
-      <span className="text-slate-300">{label}</span>
-      <span className="text-slate-400 tabular-nums">
+    <div className="flex justify-between text-xs mb-1.5">
+      <span style={{ color: 'var(--ink)' }}>{label}</span>
+      <span className="tabular-nums" style={{ color: 'var(--ink-muted)' }}>
         {max <= 1 && min === 0 ? `${Math.round(value * 100)}%` : value.toFixed(2)}
       </span>
     </div>

@@ -65,34 +65,70 @@ export const BreathHoldTrainer: React.FC<BreathHoldTrainerProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Interactive Breath-Hold Timer */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-between text-center border border-slate-800/80">
+      <div className="sanctuary-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-between text-center">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-400/25 text-teal-300 text-xs uppercase tracking-widest">
+          <div
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] uppercase tracking-[0.16em]"
+            style={{
+              backgroundColor: 'var(--sage-soft)',
+              borderColor: 'var(--sage-border)',
+              color: 'var(--sage-ink)',
+            }}
+          >
             <Wind className="w-3.5 h-3.5" />
-            CO2 Tolerance & Lung Capacity Test
+            CO₂ Tolerance &amp; Retention
           </div>
-          <h3 className="mt-3 text-xl font-semibold text-white">Breath-Hold Retention Trainer</h3>
-          <p className="mt-1.5 text-sm text-slate-400 max-w-md">
+          <h3
+            className="mt-4 font-serif-editorial text-2xl font-normal"
+            style={{ color: 'var(--ink)' }}
+          >
+            Breath-Hold Retention Trainer
+          </h3>
+          <p
+            className="mt-2 text-sm reading-prose max-w-md mx-auto"
+            style={{ color: 'var(--ink-muted)' }}
+          >
             Exhale softly and hold without strain until your first natural urge to breathe. Never force retention.
           </p>
         </div>
 
-        {/* Circular Gauge */}
+        {/* Calm Circular Gauge */}
         <div className="my-8 relative w-52 h-52 flex items-center justify-center">
           <div
-            className={`absolute inset-0 rounded-full border-2 transition-all duration-500 ${
-              running
-                ? 'border-amber-400/70 shadow-[0_0_45px_rgba(234,179,8,0.28)] scale-105'
-                : 'border-teal-400/30'
-            }`}
+            className="absolute inset-0 rounded-full border transition-all duration-700"
+            style={{
+              borderColor: running ? 'var(--turmeric-border)' : 'var(--border-strong)',
+              backgroundColor: running ? 'var(--turmeric-soft)' : 'transparent',
+              transform: running ? 'scale(1.04)' : 'scale(1)',
+            }}
           />
-          <div className="absolute inset-3 rounded-full bg-slate-950/80 border border-slate-800 flex flex-col items-center justify-center">
-            <div className="text-5xl font-light text-white tabular-nums">
+          <div
+            className="absolute inset-3.5 rounded-full border flex flex-col items-center justify-center"
+            style={{
+              backgroundColor: 'var(--surface-inset)',
+              borderColor: 'var(--border)',
+            }}
+          >
+            <span
+              className="font-sanskrit text-sm mb-1"
+              style={{ color: running ? 'var(--turmeric-ink)' : 'var(--sage-ink)' }}
+            >
+              {running ? 'कुम्भक' : 'शान्ति'}
+            </span>
+            <div
+              className="font-serif-editorial text-5xl font-light tabular-nums leading-none"
+              style={{ color: 'var(--ink)' }}
+            >
               {elapsed.toFixed(1)}
-              <span className="text-lg text-slate-400 ml-0.5">s</span>
+              <span className="text-lg ml-0.5" style={{ color: 'var(--ink-muted)' }}>
+                s
+              </span>
             </div>
-            <div className="mt-1 text-xs uppercase tracking-widest text-slate-400">
-              {running ? 'Holding...' : lastResult !== null ? 'Recorded' : 'Ready'}
+            <div
+              className="mt-2 text-[10px] uppercase tracking-[0.18em]"
+              style={{ color: 'var(--ink-subtle)' }}
+            >
+              {running ? 'Holding' : lastResult !== null ? 'Recorded' : 'Ready'}
             </div>
           </div>
         </div>
@@ -102,7 +138,7 @@ export const BreathHoldTrainer: React.FC<BreathHoldTrainerProps> = ({
             <button
               type="button"
               onClick={handleStart}
-              className="px-6 py-3 rounded-2xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-semibold text-sm flex items-center gap-2 shadow-[0_0_24px_rgba(45,212,191,0.35)] transition"
+              className="px-6 py-3 rounded-2xl btn-sage font-medium text-sm flex items-center gap-2"
             >
               <Play className="w-4 h-4 fill-current" />
               Start Retention Test
@@ -111,10 +147,10 @@ export const BreathHoldTrainer: React.FC<BreathHoldTrainerProps> = ({
             <button
               type="button"
               onClick={handleStop}
-              className="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm flex items-center gap-2 shadow-[0_0_24px_rgba(234,179,8,0.35)] transition"
+              className="px-6 py-3 rounded-2xl btn-turmeric font-medium text-sm flex items-center gap-2"
             >
               <Square className="w-4 h-4 fill-current" />
-              Release & Save Score
+              Release &amp; Save Score
             </button>
           )}
 
@@ -122,8 +158,9 @@ export const BreathHoldTrainer: React.FC<BreathHoldTrainerProps> = ({
             <button
               type="button"
               onClick={handleReset}
-              className="p-3 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition"
+              className="p-3 rounded-2xl btn-ghost"
               title="Reset"
+              aria-label="Reset timer"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -132,46 +169,76 @@ export const BreathHoldTrainer: React.FC<BreathHoldTrainerProps> = ({
       </div>
 
       {/* Personalized Ratio Recommendation */}
-      <div className="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between border border-slate-800/80">
+      <div className="sanctuary-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
         <div>
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase tracking-widest text-amber-300 font-semibold flex items-center gap-1.5">
-              <Award className="w-4 h-4" />
-              Personal Best: {longestHoldSeconds.toFixed(1)}s
-            </span>
-          </div>
+          <span
+            className="text-[11px] uppercase tracking-[0.16em] font-medium inline-flex items-center gap-1.5"
+            style={{ color: 'var(--turmeric-ink)' }}
+          >
+            <Award className="w-4 h-4" />
+            Personal Best: {longestHoldSeconds.toFixed(1)}s
+          </span>
 
-          <h3 className="mt-4 text-xl font-semibold text-white">Adaptive Pranayama Prescription</h3>
+          <h3
+            className="mt-4 font-serif-editorial text-2xl font-normal"
+            style={{ color: 'var(--ink)' }}
+          >
+            Adaptive Pranayama Prescription
+          </h3>
 
           {recommendation ? (
-            <div className="mt-4 space-y-4">
-              <div className="p-4 rounded-2xl bg-slate-900/75 border border-slate-800">
-                <div className="text-xs uppercase tracking-wider text-teal-300 font-medium">
+            <div className="mt-5 space-y-5">
+              <div className="p-5 rounded-2xl sanctuary-inset space-y-1.5">
+                <div
+                  className="text-[10px] uppercase tracking-[0.18em] font-medium"
+                  style={{ color: 'var(--sage-ink)' }}
+                >
                   Classification
                 </div>
-                <div className="text-lg font-semibold text-white mt-0.5">{recommendation.level}</div>
-                <p className="text-sm text-slate-400 mt-1.5 leading-relaxed">{recommendation.summary}</p>
+                <div
+                  className="font-serif-editorial text-xl font-normal"
+                  style={{ color: 'var(--ink)' }}
+                >
+                  {recommendation.level}
+                </div>
+                <p
+                  className="text-sm reading-prose pt-1"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  {recommendation.summary}
+                </p>
               </div>
 
-              <div className="grid grid-cols-4 gap-2 text-center">
+              <div className="grid grid-cols-4 gap-2.5 text-center">
                 {[
-                  { label: 'Inhale', val: recommendation.recommendedRatio.inhale },
-                  { label: 'Hold', val: recommendation.recommendedRatio.holdIn },
-                  { label: 'Exhale', val: recommendation.recommendedRatio.exhale },
-                  { label: 'Pause', val: recommendation.recommendedRatio.holdOut },
+                  { label: 'Puraka', sub: 'Inhale', val: recommendation.recommendedRatio.inhale },
+                  { label: 'Kumbhaka', sub: 'Hold', val: recommendation.recommendedRatio.holdIn },
+                  { label: 'Rechaka', sub: 'Exhale', val: recommendation.recommendedRatio.exhale },
+                  { label: 'Shunya', sub: 'Pause', val: recommendation.recommendedRatio.holdOut },
                 ].map((item) => (
-                  <div key={item.label} className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                    <div className="text-2xl font-light text-teal-300 tabular-nums">{item.val}s</div>
-                    <div className="text-[11px] uppercase tracking-wider text-slate-400 mt-0.5">
-                      {item.label}
+                  <div key={item.label} className="p-3 rounded-2xl sanctuary-inset">
+                    <div
+                      className="font-serif-editorial text-2xl font-light tabular-nums leading-none"
+                      style={{ color: 'var(--sage-ink)' }}
+                    >
+                      {item.val}s
+                    </div>
+                    <div
+                      className="text-[10px] uppercase tracking-[0.12em] mt-1.5"
+                      style={{ color: 'var(--ink-muted)' }}
+                    >
+                      {item.sub}
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <p className="mt-4 text-sm text-slate-400 leading-relaxed">
-              Complete a quick breath-hold test on the left to measure your baseline CO2 tolerance and unlock a tailored Pranayama ratio.
+            <p
+              className="mt-4 text-sm reading-prose"
+              style={{ color: 'var(--ink-muted)' }}
+            >
+              Complete a quiet breath-hold test to measure your baseline CO₂ tolerance and receive a tailored Pranayama ratio aligned with your natural capacity.
             </p>
           )}
         </div>
@@ -180,12 +247,12 @@ export const BreathHoldTrainer: React.FC<BreathHoldTrainerProps> = ({
           <button
             type="button"
             onClick={() => onStartRecommended(recommendation.recommendedRatio)}
-            className="mt-6 w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-teal-400/20 to-amber-400/20 hover:from-teal-400/30 hover:to-amber-400/30 border border-teal-400/40 text-white font-medium text-sm flex items-center justify-center gap-2 transition"
+            className="mt-6 w-full py-3.5 px-5 rounded-2xl btn-sage-soft font-medium text-sm flex items-center justify-center gap-2"
           >
-            Start Recommended {recommendation.recommendedRatio.inhale}-
+            Start {recommendation.recommendedRatio.inhale}-
             {recommendation.recommendedRatio.holdIn}-{recommendation.recommendedRatio.exhale}-
             {recommendation.recommendedRatio.holdOut} Session
-            <ArrowRight className="w-4 h-4 text-teal-300" />
+            <ArrowRight className="w-4 h-4" />
           </button>
         )}
       </div>
