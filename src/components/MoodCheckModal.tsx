@@ -34,7 +34,7 @@ export const MoodCheckModal: React.FC<MoodCheckModalProps> = ({
         <div className="flex items-start justify-between gap-3">
           <div>
             <span
-              className="text-[10px] uppercase tracking-[0.2em] flex items-center gap-1.5 font-medium"
+              className="text-xs uppercase tracking-[0.2em] flex items-center gap-1.5 font-medium"
               style={{ color: 'var(--sage-ink)' }}
             >
               <Leaf className="w-3.5 h-3.5" />

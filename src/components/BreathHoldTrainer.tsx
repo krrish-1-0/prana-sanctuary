@@ -125,7 +125,7 @@ export const BreathHoldTrainer: React.FC<BreathHoldTrainerProps> = ({
               </span>
             </div>
             <div
-              className="mt-2 text-[10px] uppercase tracking-[0.18em]"
+              className="mt-2 text-xs uppercase tracking-[0.18em]"
               style={{ color: 'var(--ink-subtle)' }}
             >
               {running ? 'Holding' : lastResult !== null ? 'Recorded' : 'Ready'}
@@ -190,7 +190,7 @@ export const BreathHoldTrainer: React.FC<BreathHoldTrainerProps> = ({
             <div className="mt-5 space-y-5">
               <div className="p-5 rounded-2xl sanctuary-inset space-y-1.5">
                 <div
-                  className="text-[10px] uppercase tracking-[0.18em] font-medium"
+                  className="text-xs uppercase tracking-[0.18em] font-medium"
                   style={{ color: 'var(--sage-ink)' }}
                 >
                   Classification
@@ -224,7 +224,7 @@ export const BreathHoldTrainer: React.FC<BreathHoldTrainerProps> = ({
                       {item.val}s
                     </div>
                     <div
-                      className="text-[10px] uppercase tracking-[0.12em] mt-1.5"
+                      className="text-xs uppercase tracking-[0.12em] mt-1.5"
                       style={{ color: 'var(--ink-muted)' }}
                     >
                       {item.sub}

@@ -747,7 +747,7 @@ export function App() {
               <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 w-full lg:w-auto">
                 <div className="p-3 rounded-2xl sanctuary-inset min-w-[130px]">
                   <label
-                    className="block text-[10px] uppercase tracking-[0.16em] mb-1.5"
+                    className="block text-xs uppercase tracking-[0.16em] mb-1.5"
                     style={{ color: 'var(--ink-subtle)' }}
                   >
                     Duration
@@ -767,7 +767,7 @@ export function App() {
 
                 <div className="p-3 rounded-2xl sanctuary-inset min-w-[130px]">
                   <label
-                    className="block text-[10px] uppercase tracking-[0.16em] mb-1.5"
+                    className="block text-xs uppercase tracking-[0.16em] mb-1.5"
                     style={{ color: 'var(--ink-subtle)' }}
                   >
                     Interval Bell

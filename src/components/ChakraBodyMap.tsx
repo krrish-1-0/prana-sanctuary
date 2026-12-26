@@ -172,7 +172,7 @@ export const ChakraBodyMap: React.FC<ChakraBodyMapProps> = ({
                   {formatTime(remainingSecondsInPosition)}
                 </div>
                 <div
-                  className="text-[10px] uppercase tracking-[0.16em] mt-1"
+                  className="text-xs uppercase tracking-[0.16em] mt-1"
                   style={{ color: 'var(--ink-subtle)' }}
                 >
                   Remaining
@@ -186,7 +186,7 @@ export const ChakraBodyMap: React.FC<ChakraBodyMapProps> = ({
             style={{ borderColor: 'var(--border)' }}
           >
             <div
-              className="text-[10px] uppercase tracking-[0.18em] font-medium"
+              className="text-xs uppercase tracking-[0.18em] font-medium"
               style={{ color: 'var(--turmeric-ink)' }}
             >
               Hand Placement
@@ -204,7 +204,7 @@ export const ChakraBodyMap: React.FC<ChakraBodyMapProps> = ({
             }}
           >
             <div
-              className="text-[10px] uppercase tracking-[0.18em] font-medium mb-1.5"
+              className="text-xs uppercase tracking-[0.18em] font-medium mb-1.5"
               style={{ color: 'var(--sage-ink)' }}
             >
               Quiet Affirmation

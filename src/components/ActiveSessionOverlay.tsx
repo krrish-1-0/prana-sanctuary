@@ -427,7 +427,7 @@ export const ActiveSessionOverlay: React.FC<ActiveSessionOverlayProps> = ({
       >
         <div>
           <div
-            className="text-[10px] uppercase tracking-[0.2em] font-medium"
+            className="text-xs uppercase tracking-[0.2em] font-medium"
             style={{ color: 'var(--sage-ink)' }}
           >
             {stages ? `Stage ${stageIndex + 1} of ${stages.length}` : activeStage.kind}

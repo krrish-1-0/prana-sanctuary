@@ -13,7 +13,7 @@
     --border-strong: rgba(241, 238, 231, 0.16);
     --ink: #f1eee7;
     --ink-muted: #999a8d;
-    --ink-subtle: #787a6e;
+    --ink-subtle: #596154;
     --sage: #6fa07d;
     --sage-hover: #81b28f;
     --sage-soft: rgba(111, 160, 125, 0.13);
@@ -49,7 +49,7 @@
     --border-strong: rgba(36, 38, 33, 0.17);
     --ink: #242621;
     --ink-muted: #5d5f54;
-    --ink-subtle: #797b6f;
+    --ink-subtle: #A2A89C;
     --sage: #4f7e5c;
     --sage-hover: #416b4c;
     --sage-soft: rgba(111, 160, 125, 0.14);
@@ -107,6 +107,8 @@
 }
 
 .font-sanskrit {
+  line-height: 1.85 !important;
+  padding-block: 0.1em;
   font-family: "Tiro Devanagari Sanskrit", "Newsreader", Georgia, serif;
 }
 
@@ -307,3 +309,5 @@ input[type="range"].gold-slider::-moz-range-thumb {
 .animate-calm-breathe {
   animation: calm-breathe 5.6s var(--breath-ease) infinite;
 }
+
+.tabular-nums { font-variant-numeric: tabular-nums; }
