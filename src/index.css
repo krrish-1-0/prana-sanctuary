@@ -321,3 +321,9 @@ button:active, [role="button"]:active { transform: scale(0.98); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: rgba(111, 160, 125, 0.28); border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+
+/* prana-slider-touch */
+@media (pointer: coarse) {
+  input[type="range"] { padding-block: 10px; }
+  input[type="range"]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -8px; }
+}
