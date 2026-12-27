@@ -311,3 +311,13 @@ input[type="range"].gold-slider::-moz-range-thumb {
 }
 
 .tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* === Prana Sanctuary: Breath & Accessibility Polish (Safe Drop-In) === */
+.font-sanskrit { line-height: 1.8; text-rendering: optimizeLegibility; }
+button, [role="button"] { min-height: 44px; touch-action: manipulation; transition: transform 240ms ease, box-shadow 320ms ease, border-color 240ms ease; }
+button:hover, [role="button"]:hover { box-shadow: 0 0 24px -8px rgba(111, 160, 125, 0.35); }
+button:active, [role="button"]:active { transform: scale(0.98); }
+:focus-visible { outline: 2px solid var(--sage, #6fa07d); outline-offset: 3px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(111, 160, 125, 0.28); border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
