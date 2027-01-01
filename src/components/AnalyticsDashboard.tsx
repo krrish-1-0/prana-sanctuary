@@ -1,19 +1,104 @@
-import React from 'react';
-import { Flame, Clock, Wind, Activity, Leaf } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Flame, Clock, Wind, Activity, Leaf, Download, Upload, Trash2 } from 'lucide-react';
 import type { AnalyticsState } from '../types';
 import { calculateStreakDays, getLast7DaysHeatmap } from '../engines/storage';
 
 interface AnalyticsDashboardProps {
   analytics: AnalyticsState;
+  onImportAnalytics?: (next: AnalyticsState) => void;
+  onResetAnalytics?: () => void;
 }
 
 const MOOD_LABELS = ['Drained', 'Tense', 'Steady', 'Calm', 'Radiant'];
 
-export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ analytics }) => {
+function downloadFile(content: string, filename: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
+  analytics,
+  onImportAnalytics,
+  onResetAnalytics,
+}) => {
   const streak = calculateStreakDays(analytics.sessions);
   const heatmap = getLast7DaysHeatmap(analytics.sessions);
   const totalMinutes = Math.round(analytics.totalMindfulSeconds / 60);
   const maxDayMin = Math.max(15, ...heatmap.map((d) => d.minutes));
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [pendingImport, setPendingImport] = useState<AnalyticsState | null>(null);
+  const [importError, setImportError] = useState('');
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  const handleExportJSON = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    downloadFile(
+      JSON.stringify(
+        {
+          schema: 'prana_sanctuary_analytics_v1',
+          exportedAt: new Date().toISOString(),
+          data: analytics,
+        },
+        null,
+        2
+      ),
+      `prana-sanctuary-backup-${today}.json`,
+      'application/json'
+    );
+  };
+
+  const handleExportCSV = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const rows = [
+      ['Date', 'Title', 'Category', 'Duration (s)', 'Breath Hold (s)', 'Mood Before', 'Mood After'].join(','),
+      ...analytics.sessions.map((s) =>
+        [
+          `"${s.dateISO}"`,
+          `"${String(s.title).replace(/"/g, '""')}"`,
+          s.category,
+          s.durationSeconds,
+          s.breathHoldSeconds ?? '',
+          s.moodBefore ? MOOD_LABELS[s.moodBefore - 1] : '',
+          s.moodAfter ? MOOD_LABELS[s.moodAfter - 1] : '',
+        ].join(',')
+      ),
+    ];
+    downloadFile(rows.join('\n'), `prana-sanctuary-sessions-${today}.csv`, 'text/csv');
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImportError('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        const data = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        if (!Array.isArray(data.sessions) || typeof data.totalMindfulSeconds !== 'number') {
+          setImportError('File does not match a Prana Sanctuary backup.');
+          return;
+        }
+        setPendingImport({
+          totalMindfulSeconds: Math.max(0, Number(data.totalMindfulSeconds) || 0),
+          longestBreathHoldSeconds: Math.max(0, Number(data.longestBreathHoldSeconds) || 0),
+          sessions: data.sessions.slice(0, 120),
+        });
+      } catch {
+        setImportError('Could not parse JSON backup file.');
+      }
+    };
+    reader.readAsText(file);
+  };
 
   return (
     <div className="space-y-6">
@@ -70,6 +155,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ analytic
 
         <div className="grid grid-cols-7 gap-2.5 sm:gap-4 items-end h-36">
           {heatmap.map((day) => {
+            const roundedMin = Math.round(day.minutes);
             const pct = Math.min(100, Math.round((day.minutes / maxDayMin) * 100));
             return (
               <div key={day.dateKey} className="flex flex-col items-center gap-2 h-full justify-end">
@@ -77,7 +163,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ analytic
                   className="text-[11px] tabular-nums"
                   style={{ color: day.minutes > 0 ? 'var(--ink-muted)' : 'var(--ink-subtle)' }}
                 >
-                  {day.minutes > 0 ? `${day.minutes}m` : '·'}
+                  {day.minutes > 0 ? `${Math.max(1, roundedMin)}m` : '·'}
                 </div>
                 <div
                   className="w-full max-w-[44px] flex-1 rounded-xl border flex items-end overflow-hidden p-1"
@@ -107,21 +193,140 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({ analytic
         </div>
       </div>
 
-      {/* Recent Sessions */}
-      <div className="sanctuary-panel rounded-3xl p-6 sm:p-7">
-        <h3
-          className="font-serif-editorial text-xl font-normal mb-5"
-          style={{ color: 'var(--ink)' }}
-        >
-          Recent Practice &amp; Mood Shifts
-        </h3>
+      {/* Recent Sessions + Backup / Restore */}
+      <div className="sanctuary-panel rounded-3xl p-6 sm:p-7 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3
+            className="font-serif-editorial text-xl font-normal"
+            style={{ color: 'var(--ink)' }}
+          >
+            Recent Practice &amp; Mood Shifts
+          </h3>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportJSON}
+              className="compact-exempt px-3 py-1.5 rounded-xl btn-ghost text-xs font-medium flex items-center gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5" />
+              JSON Backup
+            </button>
+            <button
+              type="button"
+              disabled={analytics.sessions.length === 0}
+              onClick={handleExportCSV}
+              className="compact-exempt px-3 py-1.5 rounded-xl btn-ghost text-xs font-medium flex items-center gap-1.5 disabled:opacity-40"
+            >
+              <Download className="w-3.5 h-3.5" />
+              CSV Log
+            </button>
+            {onImportAnalytics && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="compact-exempt px-3 py-1.5 rounded-xl btn-ghost text-xs font-medium flex items-center gap-1.5"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  Restore
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </>
+            )}
+            {onResetAnalytics && analytics.sessions.length > 0 && !confirmClear && (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="compact-exempt px-2.5 py-1.5 rounded-xl btn-ghost text-xs font-medium flex items-center gap-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Clear
+              </button>
+            )}
+            {onResetAnalytics && confirmClear && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResetAnalytics();
+                    setConfirmClear(false);
+                  }}
+                  className="compact-exempt px-3 py-1.5 rounded-xl text-xs font-semibold border"
+                  style={{
+                    backgroundColor: 'var(--danger-soft)',
+                    borderColor: 'var(--danger-border)',
+                    color: 'var(--danger)',
+                  }}
+                >
+                  Confirm Clear
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="compact-exempt px-2.5 py-1.5 rounded-xl btn-ghost text-xs"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {importError && (
+          <p className="text-xs" style={{ color: 'var(--danger)' }}>
+            {importError}
+          </p>
+        )}
+
+        {pendingImport && onImportAnalytics && (
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border text-xs"
+            style={{
+              backgroundColor: 'var(--sage-soft)',
+              borderColor: 'var(--sage-border)',
+              color: 'var(--ink)',
+            }}
+          >
+            <span>
+              Restore <strong>{Math.round(pendingImport.totalMindfulSeconds / 60)}m</strong> across{' '}
+              <strong>{pendingImport.sessions.length}</strong> sessions?
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onImportAnalytics(pendingImport);
+                  setPendingImport(null);
+                }}
+                className="compact-exempt px-3 py-1.5 rounded-xl btn-sage font-medium"
+              >
+                Apply Backup
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingImport(null)}
+                className="compact-exempt px-3 py-1.5 rounded-xl btn-ghost"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
         {analytics.sessions.length === 0 ? (
           <p className="text-sm reading-prose" style={{ color: 'var(--ink-muted)' }}>
             No sessions recorded yet. Begin any Pranayama, Reiki, or Meditation practice to observe your quiet rhythm over time.
           </p>
         ) : (
           <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-            {analytics.sessions.slice(0, 12).map((s) => {
+            {analytics.sessions.slice(0, 20).map((s) => {
               const dt = new Date(s.dateISO);
               const mins = Math.max(1, Math.round(s.durationSeconds / 60));
               return (

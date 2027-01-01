@@ -13,6 +13,8 @@ import {
   Flame,
   Clock,
   Mic,
+  ArrowLeft,
+  Zap,
 } from 'lucide-react';
 import type {
   AnalyticsState,
@@ -34,6 +36,7 @@ import {
   loadRoutines,
   loadVoiceSettings,
   recordSession,
+  saveAnalytics,
   saveAudioSettings,
   saveHapticsEnabled,
   saveRoutines,
@@ -56,6 +59,8 @@ type TabId = 'pranayama' | 'reiki' | 'meditation' | 'routines' | 'analytics';
 type ThemeMode = 'dark' | 'light';
 
 const THEME_STORAGE_KEY = 'prana_sanctuary_theme_v1';
+const QUICKSTART_STORAGE_KEY = 'prana_sanctuary_quickstart_v1';
+const HUB_URL = 'https://my-website-profiles.vercel.app';
 
 function loadThemeMode(): ThemeMode {
   try {
@@ -71,6 +76,9 @@ export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('pranayama');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(() => loadThemeMode());
+  const [skipMoodPrompt, setSkipMoodPrompt] = useState<boolean>(() => {
+    try { return localStorage.getItem(QUICKSTART_STORAGE_KEY) === 'true'; } catch { return false; }
+  });
 
   const [audioSettings, setAudioSettings] = useState<AudioSettings>(() => loadAudioSettings());
   const [voiceSettings, setVoiceSettings] = useState<VoiceSettings>(() => loadVoiceSettings());
@@ -140,21 +148,36 @@ export function App() {
     saveHapticsEnabled(hapticsEnabled);
   }, [hapticsEnabled]);
 
-  // Global 'M' mute shortcut when not in an input
+  useEffect(() => {
+    try { localStorage.setItem(QUICKSTART_STORAGE_KEY, String(skipMoodPrompt)); } catch {}
+  }, [skipMoodPrompt]);
+
+  // Global shortcuts: M mute, 1-5 tabs, Esc close drawer/modal
   useEffect(() => {
     if (activeSession) return;
+    const TAB_ORDER: TabId[] = ['pranayama', 'reiki', 'meditation', 'routines', 'analytics'];
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
-      if (e.key.toLowerCase() === 'm') {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === 'Escape') {
+        if (settingsOpen) setSettingsOpen(false);
+        if (pendingSession) setPendingSession(null);
+      } else if (e.key.toLowerCase() === 'm') {
         setAudioSettings((prev) => ({ ...prev, masterMuted: !prev.masterMuted }));
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && ['1', '2', '3', '4', '5'].includes(e.key)) {
+        setActiveTab(TAB_ORDER[Number(e.key) - 1]);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [activeSession]);
+  }, [activeSession, settingsOpen, pendingSession]);
 
   const initiateSession = (desc: ActiveSessionDescriptor) => {
     audioEngine.unlock();
+    if (skipMoodPrompt) {
+      setMoodBefore(null);
+      setActiveSession(desc);
+      return;
+    }
     setPendingSession(desc);
   };
 
@@ -232,12 +255,25 @@ export function App() {
               </span>
             </div>
             <div>
-              <h1
-                className="font-serif-editorial text-lg sm:text-xl font-normal tracking-wide leading-tight"
-                style={{ color: 'var(--ink)' }}
-              >
-                Prana Sanctuary
-              </h1>
+              <div className="flex items-center gap-2">
+                <h1
+                  className="font-serif-editorial text-lg sm:text-xl font-normal tracking-wide leading-tight"
+                  style={{ color: 'var(--ink)' }}
+                >
+                  Prana Sanctuary
+                </h1>
+                <a
+                  href={HUB_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-medium transition-colors"
+                  style={{ borderColor: 'var(--border)', color: 'var(--ink-muted)' }}
+                  title="Return to Studio Hub"
+                >
+                  <ArrowLeft className="w-2.5 h-2.5" />
+                  Hub
+                </a>
+              </div>
               <p
                 className="font-sanskrit text-[11px] tracking-wide leading-tight mt-0.5"
                 style={{ color: 'var(--ink-muted)' }}
@@ -374,15 +410,30 @@ export function App() {
                 </p>
               </div>
 
-              <div
-                className="text-[11px] uppercase tracking-[0.16em] flex items-center gap-2 pb-1"
-                style={{ color: 'var(--ink-subtle)' }}
-              >
-                <span>Puraka</span>
-                <span>·</span>
-                <span>Kumbhaka</span>
-                <span>·</span>
-                <span>Rechaka</span>
+              <div className="flex flex-wrap items-center gap-2.5 pb-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const quickProto = buildCustomProtocol('3-Minute Calm Reset', 4, 2, 6, 0, 15);
+                    audioEngine.unlock();
+                    setMoodBefore(null);
+                    setActiveSession({ kind: 'pranayama', protocol: quickProto, rounds: 15 });
+                  }}
+                  className="px-4 py-2 rounded-full btn-sage text-xs font-medium flex items-center gap-1.5"
+                >
+                  <Zap className="w-3.5 h-3.5" />
+                  Instant 3-Min Calm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSkipMoodPrompt((v) => !v)}
+                  className="px-3 py-2 rounded-full btn-ghost text-xs font-medium flex items-center gap-1.5"
+                  style={skipMoodPrompt ? { borderColor: 'var(--sage-border)', color: 'var(--sage-ink)' } : undefined}
+                  aria-pressed={skipMoodPrompt}
+                  title="Launch sessions immediately without pre-session mood check-in"
+                >
+                  {skipMoodPrompt ? 'Quick Start: On' : 'Mood Check: On'}
+                </button>
               </div>
             </div>
 
@@ -833,7 +884,20 @@ export function App() {
           />
         )}
 
-        {activeTab === 'analytics' && <AnalyticsDashboard analytics={analytics} />}
+        {activeTab === 'analytics' && (
+          <AnalyticsDashboard
+            analytics={analytics}
+            onImportAnalytics={(next) => {
+              saveAnalytics(next);
+              setAnalytics(next);
+            }}
+            onResetAnalytics={() => {
+              const empty = { totalMindfulSeconds: 0, longestBreathHoldSeconds: 0, sessions: [] };
+              saveAnalytics(empty);
+              setAnalytics(empty);
+            }}
+          />
+        )}
       </main>
 
       {/* Discreet Calm Ambient Audio Dock */}

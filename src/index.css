@@ -327,3 +327,37 @@ button:active, [role="button"]:active { transform: scale(0.98); }
   input[type="range"] { padding-block: 10px; }
   input[type="range"]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -8px; }
 }
+
+/* === Prana Sanctuary 2026 Deep UI/UX Upgrade === */
+:root {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: max(5rem, env(safe-area-inset-bottom, 16px));
+}
+html, body, #root {
+  min-height: 100dvh;
+}
+/* Protect Sanskrit/Devanagari mantras from letter-spacing fracture */
+.font-sanskrit, :lang(sa), :lang(hi) {
+  letter-spacing: 0 !important;
+  overflow: visible;
+}
+/* Zero-jitter breath countdowns, hold timers, and session analytics */
+time, [role="timer"], .tabular-nums, .font-mono {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* Safe-area bottom padding for active session & ambient audio dock */
+.fixed.bottom-0, [class*="bottom-0"] {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+@media (pointer: coarse) {
+  button:not(.compact-exempt), [role="button"]:not(.compact-exempt) {
+    min-height: 48px;
+    min-width: 48px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
