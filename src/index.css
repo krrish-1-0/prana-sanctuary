@@ -361,3 +361,34 @@ time, [role="timer"], .tabular-nums, .font-mono {
     backdrop-filter: none !important;
   }
 }
+
+/* === 2027 Studio Redesign: Twilight Mist & Eucalyptus Breath Studio === */
+:root, html.dark {
+  --canvas: #0b1317;
+  --surface: #121d23;
+  --surface-2: #192830;
+  --surface-inset: #0e181d;
+  --surface-translucent: rgba(11, 19, 23, 0.9);
+  --ink: #eef5f4;
+  --ink-muted: #9eb5b2;
+  --sage: #2dd4bf;
+  --sage-hover: #5eead4;
+  --sage-soft: rgba(45, 212, 191, 0.14);
+  --sage-border: rgba(45, 212, 191, 0.36);
+  --sage-ink: #ccfbf1;
+  --turmeric: #eab308;
+  --turmeric-hover: #facc15;
+}
+html.light {
+  --canvas: #f3f8f7;
+  --surface: #ffffff;
+  --surface-2: #e7f0ee;
+  --ink: #102422;
+  --ink-muted: #425c59;
+  --sage: #0f766e;
+  --sage-hover: #115e59;
+  --sage-ink: #0f524c;
+  --turmeric: #b45309;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
